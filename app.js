@@ -292,7 +292,11 @@
     var empty = $("notes-empty");
     var about = $("section-about");
     var intro = $("book-intro");
+    var overview = $("chapter-overview");
+    var overviewBox = $("section-overview");
 
+    overview.textContent = "";
+    overviewBox.hidden = true;
     host.hidden = true;
     host.textContent = "";
     empty.hidden = true;
@@ -316,6 +320,20 @@
       empty.hidden = false;
       empty.textContent = "No study notes were found for " + bookLabel(view) + ".";
       return;
+    }
+
+    if (data.overview && data.overview.rows.length) {
+      data.overview.rows.forEach(function (row) {
+        var line = el("div", "overview-row");
+        line.appendChild(el("dt", null, row.v));
+        line.appendChild(el("dd", null, row.text));
+        overview.appendChild(line);
+      });
+      fill(
+        "overview-credit",
+        "Chapter outline: " + data.overview.source.name + " (public domain)."
+      );
+      overviewBox.hidden = false;
     }
 
     var notes = data.notes;
