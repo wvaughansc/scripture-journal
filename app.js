@@ -3,8 +3,9 @@
   "use strict";
 
   var BOOKS = window.BOOKS || [];
-  var NOTES = window.NOTES || {};
   var PLAN_KEY = "sj:plan";
+  var notesRun = 0;
+  var textRun = 0;
 
   function $(id) {
     return document.getElementById(id);
@@ -54,14 +55,6 @@
   function writePlan(plan) {
     try {
       localStorage.setItem(PLAN_KEY, JSON.stringify(plan));
-    } catch (e) {
-      /* ignore */
-    }
-  }
-
-  function removePlan() {
-    try {
-      localStorage.removeItem(PLAN_KEY);
     } catch (e) {
       /* ignore */
     }
@@ -132,11 +125,6 @@
       }
     }
 
-    var first = Object.keys(NOTES)[0];
-    if (first) {
-      var m = first.match(/^(.*)\s(\d+)$/);
-      if (m) return { mode: "default", book: m[1], chapter: +m[2], verses: "" };
-    }
     return { mode: "default", book: "Ezekiel", chapter: 18, verses: "" };
   }
 
@@ -152,48 +140,6 @@
   function fill(id, text) {
     var node = $(id);
     if (node) node.textContent = text || "";
-  }
-
-  function defList(id, items) {
-    var list = $(id);
-    if (!list) return;
-    list.textContent = "";
-    (items || []).forEach(function (item) {
-      var row = el("div");
-      row.appendChild(el("dt", null, item.ref));
-      row.appendChild(el("dd", null, item.text));
-      list.appendChild(row);
-    });
-  }
-
-  function articleList(id, items) {
-    var host = $(id);
-    if (!host) return;
-    host.textContent = "";
-    (items || []).forEach(function (item) {
-      var block = el("div", id === "themes" ? "theme" : "reading");
-      block.appendChild(el("h3", null, item.title));
-      block.appendChild(el("p", null, item.text));
-      host.appendChild(block);
-    });
-  }
-
-  var NOTE_SECTIONS = [
-    "section-argument",
-    "section-context",
-    "section-themes",
-    "section-connections",
-    "section-verses",
-    "section-readings"
-  ];
-
-  function showNotes(show) {
-    NOTE_SECTIONS.forEach(function (id) {
-      var node = $(id);
-      if (node) node.hidden = !show;
-    });
-    var empty = $("section-empty");
-    if (empty) empty.hidden = show;
   }
 
   /* ---------- fills in the book lists ---------- */
@@ -277,13 +223,16 @@
   }
 
   async function loadText(view) {
+    var run = ++textRun;
     var state = $("text-state");
     var host = $("verse-text");
     state.hidden = false;
     state.textContent = "The text is loading…";
     host.textContent = "";
+    fill("notes-credit", "");
 
     var data = await window.BibleText.getChapter(view.book, view.chapter);
+    if (run !== textRun) return;
     if (!data) {
       state.hidden = false;
       state.textContent = "";
@@ -305,16 +254,17 @@
 
     state.hidden = true;
     var range = verseRange(view.verses);
-    var hasNotes = Boolean(NOTES[view.book + " " + view.chapter]);
-    var shown = renderVerses(data.items, range, hasNotes);
+    var firstSub = data.items.filter(function (i) {
+      return i.type === "sub";
+    })[0];
+    /* The chapter's first subhead sits above the text, so drop it from the
+       text itself to avoid showing the same line twice. */
+    var items = data.items.filter(function (i) {
+      return i !== firstSub;
+    });
+    var shown = renderVerses(items, range, false);
     fill("credit", data.credit);
-
-    if (!NOTES[view.book + " " + view.chapter]) {
-      var firstSub = data.items.filter(function (i) {
-        return i.type === "sub";
-      })[0];
-      if (firstSub) fill("reading-subhead", firstSub.text);
-    }
+    if (firstSub) fill("reading-subhead", firstSub.text);
 
     if (shown) {
       var nums = data.items
@@ -335,35 +285,77 @@
 
   /* ---------- the notes ---------- */
 
-  function renderNotes(view) {
-    var key = view.book + " " + view.chapter;
-    var note = NOTES[key];
+  async function renderNotes(view) {
+    var run = ++notesRun;
+    var host = $("study-notes");
+    var state = $("notes-state");
+    var empty = $("notes-empty");
+    var about = $("section-about");
+    var intro = $("book-intro");
 
-    if (!note) {
-      showNotes(false);
-      fill("empty-note", "There are no study notes for " + bookLabel(view) + " yet.");
-      var list = $("notelist");
-      if (list) {
-        list.textContent = "";
-        Object.keys(NOTES).forEach(function (name, index) {
-          if (index) list.appendChild(document.createTextNode(", "));
-          var parts = name.match(/^(.*)\s(\d+)$/);
-          var a = el("a", "link", name);
-          a.href = "#" + encodeURIComponent(parts[1] + " " + parts[2]);
-          list.appendChild(a);
-        });
-      }
+    host.hidden = true;
+    host.textContent = "";
+    empty.hidden = true;
+    empty.textContent = "";
+    state.hidden = false;
+    state.textContent = "The notes are loading…";
+    about.hidden = true;
+    intro.textContent = "";
+
+    var range = verseRange(view.verses);
+    var data = null;
+    try {
+      data = await window.StudyNotes.get(view.book, view.chapter);
+    } catch (e) {
+      data = null;
+    }
+    if (run !== notesRun) return;
+
+    if (!data) {
+      state.hidden = true;
+      empty.hidden = false;
+      empty.textContent = "No study notes were found for " + bookLabel(view) + ".";
       return;
     }
 
-    showNotes(true);
-    fill("argument", note.argument);
-    fill("context", note.context);
-    articleList("themes", note.themes);
-    defList("connections", note.connections);
-    defList("versenotes", note.verseNotes);
-    articleList("readings", note.readings);
-    fill("reading-subhead", note.heading || "");
+    var notes = data.notes;
+    if (range) {
+      var near = notes.filter(function (note) {
+        return note.other || (note.from <= range.b && note.to >= range.a);
+      });
+      if (near.length) notes = near;
+    }
+
+    state.hidden = true;
+    host.hidden = false;
+    notes.forEach(function (note) {
+      var block = el("div", "study-note");
+      block.appendChild(el("p", "study-note__ref", note.tag));
+      block.appendChild(el("p", "study-note__text", note.text));
+      host.appendChild(block);
+    });
+
+    if (data.intro) {
+      data.intro.split(/\n{2,}/).forEach(function (part) {
+        var text = part.replace(/\s+/g, " ").trim();
+        if (text) intro.appendChild(el("p", null, text));
+      });
+      about.hidden = false;
+    }
+
+    var credit = $("notes-credit");
+    credit.textContent = "";
+    credit.appendChild(document.createTextNode("Study notes: " + data.source.name + " ("));
+    var licence = el("a", "link", data.source.licence || "source");
+    licence.href = data.source.licenceUrl || data.source.site;
+    licence.target = "_blank";
+    licence.rel = "noopener";
+    credit.appendChild(licence);
+    credit.appendChild(
+      document.createTextNode(
+        "), from the Free Use Bible API. Scripture references inside the notes are as the source gives them."
+      )
+    );
   }
 
   function bookLabel(view) {
