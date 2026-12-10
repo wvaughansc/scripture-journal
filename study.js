@@ -127,8 +127,8 @@
       return {
         tag: m[1] + ":" + m[2] + "\u2013" + m[3] + ":" + m[4],
         text: m[5],
-        from: 1,
-        to: 999,
+        from: +m[1] === chapter ? +m[2] : 1,
+        to: +m[3] === chapter ? +m[4] : 999,
         other: +m[1] !== chapter,
         chapter: +m[1],
         endChapter: +m[3]
