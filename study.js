@@ -7,7 +7,7 @@
   "use strict";
 
   var API = "https://bible.helloao.org/api/c/";
-  var CACHE_PREFIX = "sj:notes:v1:";
+  var CACHE_PREFIX = "sj:notes:v2:";
   var CACHE_DAYS = 30;
 
   /* The book codes the API uses. */
