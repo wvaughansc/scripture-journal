@@ -1,13 +1,14 @@
 /* Study notes for any chapter, fetched from the Free Use Bible API.
    Source: Tyndale Open Study Notes (CC BY-SA 4.0).
    Fallback: Matthew Henry's Commentary (public domain).
+   Chapter outline: Treasury of Scripture Knowledge (public domain).
    Notes are kept in the browser for 30 days. */
 
 (function () {
   "use strict";
 
   var API = "https://bible.helloao.org/api/c/";
-  var CACHE_PREFIX = "sj:notes:v2:";
+  var CACHE_PREFIX = "sj:notes:v3:";
   var CACHE_DAYS = 30;
 
   /* The book codes the API uses. */
@@ -92,6 +93,12 @@
       site: "https://www.ccel.org/ccel/henry",
       licence: "public domain",
       licenceUrl: "https://www.ccel.org/ccel/henry"
+    },
+    tsk: {
+      name: "Treasury of Scripture Knowledge",
+      site: "https://www.ccel.org/ccel/torrey",
+      licence: "public domain",
+      licenceUrl: "https://www.ccel.org/ccel/torrey"
     }
   };
 
@@ -237,6 +244,41 @@
     return parsed;
   }
 
+  /* The Treasury of Scripture Knowledge opens each chapter with a short
+     verse-by-verse outline of the whole chapter. */
+  function parseOverview(data) {
+    var content = (data.chapter && data.chapter.content) || [];
+    var first = content[0] && content[0].content && content[0].content[0];
+    if (!first) return [];
+
+    var rows = [];
+    var lines = String(first).split("\n");
+    for (var i = 0; i < lines.length && rows.length < 12; i++) {
+      var m = lines[i].match(/^(\d+)\s+(\D.*)$/);
+      if (m) {
+        rows.push({ v: m[1], text: m[2].trim().replace(/;\s*$/, "") });
+        continue;
+      }
+      /* Some chapters start with a title line or a short note. */
+      if (rows.length || i > 2) break;
+    }
+    return rows;
+  }
+
+  async function fromTsk(book, chapter) {
+    var code = IDS[book];
+    if (!code) return null;
+    try {
+      var res = await fetch(API + "tsk/" + code + "/" + chapter + ".json");
+      if (!res.ok) return null;
+      var rows = parseOverview(await res.json());
+      if (!rows.length) return null;
+      return { rows: rows, source: SOURCES.tsk };
+    } catch (e) {
+      return null;
+    }
+  }
+
   async function get(book, chapter) {
     var key = book + " " + chapter;
     var cached = readCache(key);
@@ -253,6 +295,7 @@
     }
 
     if (!result) return null;
+    result.overview = await fromTsk(book, chapter);
     writeCache(key, result);
     return result;
   }
