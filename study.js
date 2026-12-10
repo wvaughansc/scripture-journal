@@ -8,7 +8,7 @@
   "use strict";
 
   var API = "https://bible.helloao.org/api/c/";
-  var CACHE_PREFIX = "sj:notes:v3:";
+  var CACHE_PREFIX = "sj:notes:v4:";
   var CACHE_DAYS = 30;
 
   /* The book codes the API uses. */
@@ -256,7 +256,8 @@
     for (var i = 0; i < lines.length && rows.length < 12; i++) {
       var m = lines[i].match(/^(\d+)\s+(\D.*)$/);
       if (m) {
-        rows.push({ v: m[1], text: m[2].trim().replace(/;\s*$/, "") });
+        var line = m[2].trim().replace(/;\s*$/, "");
+        rows.push({ v: m[1], text: line.charAt(0).toUpperCase() + line.slice(1) });
         continue;
       }
       /* Some chapters start with a title line or a short note. */
