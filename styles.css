@@ -202,6 +202,33 @@ p {
   margin: 0 0 1rem;
 }
 
+/* ---------- chapter overview ---------- */
+
+.overview {
+  margin: 0 0 0.4rem;
+}
+
+.overview-row {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr;
+  gap: 0.3rem 0.8rem;
+  padding: 0.22rem 0;
+}
+
+.overview dt {
+  margin: 0;
+  font-family: "IM Fell English SC", Georgia, serif;
+  font-size: 0.76rem;
+  text-align: right;
+  color: var(--rubric);
+  padding-top: 0.14em;
+}
+
+.overview dd {
+  margin: 0;
+  font-size: 0.97rem;
+}
+
 /* ---------- study notes ---------- */
 
 .studynotes {
