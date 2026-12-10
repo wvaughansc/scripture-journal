@@ -202,81 +202,78 @@ p {
   margin: 0 0 1rem;
 }
 
-#section-context p {
-  color: var(--ink-soft);
-  font-size: 0.98rem;
+/* ---------- study notes ---------- */
+
+.studynotes {
+  margin-top: 0.4rem;
 }
 
-/* drop cap */
-.dropcap::first-letter {
-  float: left;
-  font-size: 3.6em;
-  line-height: 0.82;
-  padding: 0.06em 0.12em 0 0;
-  font-weight: 500;
-  color: var(--rubric);
-}
-
-.themes .theme,
-.readings .reading {
-  margin-bottom: 1.35rem;
-}
-
-.theme h3,
-.reading h3 {
-  margin: 0 0 0.25rem;
-  font-family: "EB Garamond", Georgia, serif;
-  font-weight: 600;
-  font-size: 1.02rem;
-  font-style: italic;
-  letter-spacing: 0.01em;
-  color: var(--ink);
-}
-
-.theme p,
-.reading p {
-  margin: 0;
-}
-
-/* ---------- reference lists ---------- */
-
-.connections,
-.versenotes {
-  margin: 0;
-}
-
-.connections > div,
-.versenotes > div {
+.study-note {
   display: grid;
-  grid-template-columns: 9.4rem 1fr;
-  gap: 0.4rem 1.2rem;
-  padding: 0.5rem 0;
+  grid-template-columns: 7.6rem 1fr;
+  gap: 0.35rem 1.2rem;
+  padding: 0.55rem 0;
   border-bottom: 1px dotted rgba(90, 68, 42, 0.35);
 }
 
-.connections > div:last-child,
-.versenotes > div:last-child {
+.study-note:last-child {
   border-bottom: 0;
 }
 
-.connections dt,
-.versenotes dt {
+.study-note__ref {
+  margin: 0;
   font-family: "IM Fell English SC", Georgia, serif;
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--rubric);
-  padding-top: 0.14em;
+  padding-top: 0.16em;
 }
 
-.connections dd,
-.versenotes dd {
+.study-note__text {
   margin: 0;
   font-size: 0.97rem;
+  line-height: 1.6;
 }
 
-.versenotes dd {
-  font-style: italic;
+.about summary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0;
+  font-family: "IM Fell English SC", Georgia, serif;
+  font-size: 0.92rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--rubric);
+  cursor: pointer;
+}
+
+.about summary::-webkit-details-marker {
+  display: none;
+}
+
+.about summary::after {
+  content: "+";
+  font-size: 1rem;
+  letter-spacing: 0;
+  color: var(--ink-faint);
+  padding-left: 0.3rem;
+}
+
+.about[open] summary::after {
+  content: "\2013";
+}
+
+.bookintro {
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+}
+
+.bookintro p {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
 }
 
 /* ---------- closing ---------- */
@@ -313,8 +310,7 @@ p {
 }
 
 @media (max-width: 34rem) {
-  .connections > div,
-  .versenotes > div {
+  .study-note {
     grid-template-columns: 1fr;
     gap: 0.15rem;
     padding: 0.7rem 0;
@@ -504,11 +500,6 @@ select {
   font-size: 0.76rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--ink-soft);
-}
-
-.notelist {
-  font-size: 0.92rem;
   color: var(--ink-soft);
 }
 
