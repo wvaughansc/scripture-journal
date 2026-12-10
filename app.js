@@ -96,7 +96,7 @@
   if (epigraph) {
     if (current.epigraph) {
       epigraph.textContent = "“" + current.epigraph + "”";
-      epigraph.appendChild(document.createTextNode(" "));
+      epigraph.appendChild(document.createTextNode(" — "));
       var cite = el("cite", null, current.epigraphRef || "");
       cite.style.fontStyle = "normal";
       cite.style.fontSize = "0.85em";
