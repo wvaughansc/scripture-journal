@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var CACHE_PREFIX = "sj:text:v3:";
+  var CACHE_PREFIX = "sj:text:v4:";
   var CACHE_DAYS = 30;
 
   var CREDIT = {
@@ -76,11 +76,14 @@
   async function fromNlt(book, chapter) {
     var ref = encodeURIComponent(book + "." + chapter);
     var res = await fetch(
-      "https://api.nlt.to/api/passages?ref=" + ref + "&key=TEST",
+      "https://api.nlt.to/api/passages?ref=" + ref + "&key=TEST&version=NLT",
       { mode: "cors" }
     );
     if (!res.ok) throw new Error("NLT request failed: " + res.status);
     var html = await res.text();
+    /* The API sometimes answers with the Spanish NTV. Ask for English NLT,
+       and fall back to the public-domain text if it still comes back Spanish. */
+    if (/class="[^"]*NTV/.test(html)) throw new Error("NLT returned another language");
     var items = parseNlt(html);
     if (!items) throw new Error("NLT returned no verses");
     return { version: "NLT", items: items };
@@ -105,13 +108,7 @@
   async function getChapter(book, chapter) {
     var key = book + " " + chapter;
     var cached = readCache(key);
-    if (cached) {
-      return {
-        version: cached.version,
-        items: cached.items,
-        credit: CREDIT[cached.version]
-      };
-    }
+    if (cached) return { version: cached.version, items: cached.items, credit: CREDIT[cached.version] };
 
     var result;
     try {
