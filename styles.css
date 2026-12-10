@@ -343,3 +343,196 @@ p {
     }
   }
 }
+
+/* ---------- the tools: reading plan and lookup ---------- */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 2rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.tool {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.tool__label {
+  font-family: "IM Fell English SC", Georgia, serif;
+  font-size: 0.73rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--rubric);
+}
+
+.tool__hint {
+  flex-basis: 100%;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--ink-faint);
+  margin: 0.1rem 0 0;
+}
+
+select,
+input {
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: rgba(255, 252, 240, 0.5);
+  border: 1px solid rgba(90, 68, 42, 0.45);
+  border-radius: 2px;
+  padding: 0.15rem 0.35rem;
+}
+
+select {
+  max-width: 10rem;
+}
+
+.tool__num {
+  width: 3.6rem;
+}
+
+.tool__verses {
+  width: 5.5rem;
+}
+
+.tool__button {
+  font-family: "IM Fell English SC", Georgia, serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: var(--rubric);
+  border: 0;
+  border-radius: 2px;
+  padding: 0.32rem 0.75rem;
+  cursor: pointer;
+}
+
+.tool__button:hover {
+  background: #6d2218;
+}
+
+.link,
+.linkbutton {
+  color: var(--rubric);
+}
+
+.linkbutton {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--rubric);
+  outline-offset: 2px;
+}
+
+.statusline {
+  min-height: 1.1rem;
+  margin: 0.55rem 0 1.5rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.03em;
+  color: var(--ink-faint);
+}
+
+/* ---------- the chapter text ---------- */
+
+.lection__subhead {
+  margin: 0.75rem 0 0;
+  font-family: "IM Fell English SC", Georgia, serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.textblock {
+  margin: 1.5rem 0 0;
+}
+
+.textscreen {
+  text-align: center;
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--ink-faint);
+}
+
+.verses {
+  text-align: left;
+  hyphens: manual;
+}
+
+@media (min-width: 40rem) {
+  .verses {
+    text-align: justify;
+    hyphens: auto;
+  }
+}
+
+.versepara {
+  margin: 0;
+  line-height: 1.74;
+}
+
+.vnum {
+  font-size: 0.66em;
+  font-weight: 600;
+  line-height: 0;
+  vertical-align: super;
+  color: var(--rubric);
+  margin: 0 0.18em 0 0.3em;
+}
+
+.vnum:first-child {
+  margin-left: 0;
+}
+
+.subhead {
+  margin: 1.3rem 0 0.55rem;
+  text-align: center;
+  font-family: "IM Fell English SC", Georgia, serif;
+  font-size: 0.76rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.notelist {
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+
+.credit {
+  max-width: 34rem;
+  margin: 0.2rem auto 0.9rem;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-faint);
+}
+
+@media (max-width: 40rem) {
+  .toolbar {
+    gap: 0.9rem;
+  }
+
+  .tool {
+    width: 100%;
+  }
+
+  .tool__hint {
+    flex-basis: auto;
+  }
+}
