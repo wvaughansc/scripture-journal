@@ -321,7 +321,13 @@
     var notes = data.notes;
     if (range) {
       var near = notes.filter(function (note) {
-        return note.other || (note.from <= range.b && note.to >= range.a);
+        if (note.chapter > view.chapter || note.endChapter < view.chapter) return false;
+        if (note.chapter === view.chapter && note.endChapter === view.chapter) {
+          return note.from <= range.b && note.to >= range.a;
+        }
+        if (note.chapter === view.chapter) return note.from <= range.b;
+        if (note.endChapter === view.chapter) return note.to >= range.a;
+        return true;
       });
       if (near.length) notes = near;
     }
