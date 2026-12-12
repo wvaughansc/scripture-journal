@@ -90,8 +90,13 @@ a { color: var(--blue); }
 }
 .cars button[aria-pressed="true"] strong { color: #fff; }
 .cars button .tag {
+  display: block;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
+  font-size: 13.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ---------- layout ---------- */
