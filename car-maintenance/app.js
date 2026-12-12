@@ -446,7 +446,7 @@
     if (item.dueMiles != null) bits.push('Next at ' + fmtNum(item.dueMiles) + ' mi');
     if (item.dueDate) bits.push(fmtMonthYear(item.dueDate));
     if (!bits.length) return 'No interval';
-    return bits.join('<span class="sep">·</span>');
+    return bits.join(' <span class="sep">·</span> ');
   }
 
   function subText(item) {
@@ -454,12 +454,15 @@
     if (item.task.once) {
       bits.push('One-time item');
     } else {
-      var parts = [];
-      if (iv.miles) parts.push('every ' + fmtNum(iv.miles) + ' mi');
-      if (iv.months) parts.push('every ' + iv.months + ' mo');
-      if (t.firstMiles && t.firstMiles !== iv.miles) parts[0] = 'first at ' + fmtNum(t.firstMiles) + ' mi' +
-        (t.firstMonths ? ' / ' + t.firstMonths + ' mo' : '') + ', then ' + parts[0];
-      bits.push(parts.join(' / ') || 'no interval');
+      var every = [];
+      if (iv.miles) every.push(fmtNum(iv.miles) + ' mi');
+      if (iv.months) every.push(iv.months + ' mo');
+      var line = every.length ? 'every ' + every.join(' or ') : '';
+      if (t.firstMiles && t.firstMiles !== iv.miles) {
+        line = 'first at ' + fmtNum(t.firstMiles) + ' mi' +
+          (t.firstMonths ? ' / ' + t.firstMonths + ' mo' : '') + ', then ' + line;
+      }
+      bits.push(line || 'no interval');
     }
     if (item.miLeft != null) {
       var n = Math.abs(item.miLeft);
@@ -552,7 +555,7 @@
     var h = c.history.slice().sort(function (a, b) {
       return a.date < b.date ? 1 : a.date > b.date ? -1 : b.miles - a.miles;
     });
-    $('histCount').textContent = h.length ? h.length + ' entries' : '';
+    $('histCount').textContent = h.length ? h.length + (h.length === 1 ? ' entry' : ' entries') : '';
     if (!h.length) {
       $('historyBody').innerHTML = '<div class="empty">No services logged yet. Tick a task above to start.</div>';
       return;
@@ -682,7 +685,7 @@
       var t = def().tasks.filter(function (x) { return x.id === mode.taskId; })[0];
       if (!t) return;
       c.history.push({ id: uid(), taskId: t.id, taskName: t.name, date: date, miles: miles, notes: notes });
-      if (miles > c.mileage && c.mileage) { c.mileage = miles; c.mileageDate = date; }
+      if (miles > c.mileage && c.mileage) { /* keep entered mileage as the current reading */ c.mileage = miles; c.mileageDate = date; }
     } else {
       c.history.forEach(function (h) {
         if (h.id === mode.histId) { h.date = date; h.miles = miles; h.notes = notes; }
