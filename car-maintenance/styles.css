@@ -502,23 +502,25 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.62); }
 /* ---------- print ---------- */
 @media print {
   body { background: #fff; color: #000; font-size: 12pt; }
-  .topbar, .scheduleBar, #mileageCard, #dataCard, #odoCard, .printBtn,
-  .histBtns, dialog, .foot { display: none !important; }
-  main { max-width: none; padding: 0; gap: 8px; }
+  .topbar, .scheduleBar, main > section:first-of-type, #dataCard, #odoCard,
+  .printBtn, .histBtns, dialog, .foot { display: none !important; }
+  main { max-width: none; padding: 0; gap: 8px; display: block; }
   .card, .task, .empty {
     background: #fff;
     border-color: #bbb;
     color: #000;
     break-inside: avoid;
   }
-  .task { border-left-color: #666; padding: 8px; }
-  .tick { border-color: #666; background: #fff; }
-  .taskName, .dueLine, .dueLine .over, .dueLine .soon { color: #000; }
-  .subLine, .noteLine, .cost, .histMeta { color: #333; }
+  .task { border-left: 3px solid #555; padding: 8px; margin-bottom: 6px; }
+  .tick { border-color: #555; background: #fff; }
+  .summaryText, .summaryText b, .taskName, .dueLine, .dueLine .sep,
+  .subLine, .noteLine, .cost, .histMeta, .bucketHead, .bucketHead .n,
+  .b-red, .b-amber, .b-blue, .chip { color: #000 !important; }
+  .bucketHead .dot { background: #444; }
+  .chip { border-color: #888; }
   details > :not(summary) { padding: 0 12px 12px; }
   details > summary { padding: 10px 12px; }
-  .chip { color: #333; border-color: #999; }
   a { color: #000; }
-  .printHead { display: block !important; }
+  .printHead { display: block !important; font-size: 11pt; margin-bottom: 6px; }
 }
 .printHead { display: none; }
